@@ -1,17 +1,13 @@
 -- Federation bridge v1 schema.
 --
--- Lives in its own SCHEMA (`bikelog_federation`) inside Bikelog's database
--- for v1. The schema isolation means no cross-schema JOINs to Bikelog tables
--- are possible — the bridge talks to Bikelog over the public API only.
+-- Lives in its own DATABASE (`bikelog_federation`) on the same Postgres
+-- cluster as Bikelog. Database-level isolation means the bridge role has
+-- no visibility into Bikelog's tables — the bridge talks to Bikelog over
+-- the public API only.
 --
--- Schema, role, and ownership are bootstrapped out-of-band by the operator
--- (see the deployment notes). This migration creates the application objects
--- inside an already-existing schema; it does not create the schema itself,
--- because that requires CREATE on the database which the bridge role does
--- not (and should not) have. The SET search_path line below is defensive —
--- normally the role's default search_path already covers it.
-
-SET search_path TO bikelog_federation, public;
+-- Database, role, and ownership are bootstrapped out-of-band by the
+-- operator (see the deployment notes). Tables land in the default `public`
+-- schema, which the bridge role owns.
 
 
 -- ── schema_migrations ───────────────────────────────────────────────
