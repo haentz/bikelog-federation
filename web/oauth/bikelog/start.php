@@ -26,7 +26,7 @@ try {
         'response_type'         => 'code',
         'client_id'             => config_require('BIKELOG_CLIENT_ID'),
         'redirect_uri'          => bikelog_redirect_uri(),
-        'scope'                 => 'rides:read profile:read',
+        'scope'                 => 'rides:read profile:read rides:webhook',
         'state'                 => $state,
         'code_challenge'        => $challenge,
         'code_challenge_method' => 'S256',

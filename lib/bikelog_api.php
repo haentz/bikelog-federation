@@ -60,6 +60,29 @@ function http_post_form(string $url, array $data): array {
     return $j;
 }
 
+// Fetch binary bytes (e.g. an image). Returns ['bytes' => string, 'mime' => string]
+// or null if the response was non-2xx or the body was empty.
+function http_get_bytes(string $url, array $headers = []): ?array {
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT        => 30,
+        CURLOPT_HTTPHEADER     => $headers,
+    ]);
+    $body = curl_exec($ch);
+    if ($body === false) {
+        curl_close($ch);
+        return null;
+    }
+    $code = curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+    $mime = (string) (curl_getinfo($ch, CURLINFO_CONTENT_TYPE) ?: 'application/octet-stream');
+    curl_close($ch);
+    if ($code < 200 || $code >= 300 || $body === '') return null;
+    // Strip ";charset=..." params if any.
+    if (($semi = strpos($mime, ';')) !== false) $mime = trim(substr($mime, 0, $semi));
+    return ['bytes' => (string) $body, 'mime' => $mime];
+}
+
 function bikelog_discovery(): array {
     $base = rtrim(config_require('BIKELOG_SERVER_BASE'), '/');
     $doc  = http_get_json($base . '/api/v1/discovery.php');
