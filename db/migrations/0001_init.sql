@@ -4,10 +4,13 @@
 -- for v1. The schema isolation means no cross-schema JOINs to Bikelog tables
 -- are possible — the bridge talks to Bikelog over the public API only.
 --
--- To run on a fresh database elsewhere later, drop the CREATE SCHEMA + the
--- SET search_path lines below; nothing else in this file is schema-qualified.
+-- Schema, role, and ownership are bootstrapped out-of-band by the operator
+-- (see the deployment notes). This migration creates the application objects
+-- inside an already-existing schema; it does not create the schema itself,
+-- because that requires CREATE on the database which the bridge role does
+-- not (and should not) have. The SET search_path line below is defensive —
+-- normally the role's default search_path already covers it.
 
-CREATE SCHEMA IF NOT EXISTS bikelog_federation;
 SET search_path TO bikelog_federation, public;
 
 
