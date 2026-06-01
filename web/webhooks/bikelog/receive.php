@@ -108,7 +108,7 @@ try {
 
     $bearer = bikelog_user_bearer($userId);
     try {
-        $ride = http_get_json($rideUrl, ["Authorization: Bearer $bearer"]);
+        $ride = http_get_json(bikelog_server_url($rideUrl), ["Authorization: Bearer $bearer"]);
     } catch (RuntimeException $e) {
         // Most common cause: stats_disabled / private profile → 404.
         if (str_contains($e->getMessage(), 'returned 404')) {
@@ -127,7 +127,7 @@ try {
     $mapUrl = (string) ($ride['map_url'] ?? $ride['map_image_url'] ?? '');
     if ($mapUrl !== '') {
         try {
-            $img = http_get_bytes($mapUrl, ["Authorization: Bearer $bearer"]);
+            $img = http_get_bytes(bikelog_server_url($mapUrl), ["Authorization: Bearer $bearer"]);
             if ($img !== null) {
                 $distanceKm = max(1, (int) round(((int) ($ride['distance'] ?? 0)) / 1000));
                 $alt = "Route map of a {$distanceKm} km ride";

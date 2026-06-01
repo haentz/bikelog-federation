@@ -105,6 +105,20 @@ function bikelog_browser_url(string $serverUrl): string {
     return $serverUrl;
 }
 
+// Inverse of bikelog_browser_url: a URL minted by Bikelog (webhook bodies,
+// ride.permalink, ride.map_url, etc.) carries the BROWSER base; curl from
+// inside the bridge container can't reach `localhost`. Use this before any
+// server-side fetch of a Bikelog-provided URL.
+function bikelog_server_url(string $browserUrl): string {
+    $serverBase  = rtrim(config_require('BIKELOG_SERVER_BASE'), '/');
+    $browserBase = rtrim(config_require('BIKELOG_BROWSER_BASE'), '/');
+    if ($serverBase === $browserBase) return $browserUrl;
+    if (str_starts_with($browserUrl, $browserBase)) {
+        return $serverBase . substr($browserUrl, strlen($browserBase));
+    }
+    return $browserUrl;
+}
+
 function bikelog_redirect_uri(): string {
     return rtrim(config_require('BRIDGE_BASE_URL'), '/') . '/oauth/bikelog/callback.php';
 }

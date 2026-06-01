@@ -69,11 +69,18 @@ function bridge_status_text(array $ride, ?string $timezone): string {
     $when    = $workoutDate !== '' ? _bk_format_when($workoutDate, $timezone) : '';
 
     $lines = [];
-    if ($title !== '') $lines[] = $title;
-    if ($title !== '') $lines[] = '';
+    if ($title !== '') {
+        $lines[] = $title;
+        $lines[] = '';
+    }
     $lines[] = "$distStr · $durStr · $sportLabel";
     if ($when !== '') $lines[] = $when;
-    if ($rideUrl !== '') { $lines[] = ''; $lines[] = $rideUrl; }
+    if ($rideUrl !== '') {
+        $lines[] = '';
+        $lines[] = $rideUrl;
+    }
+    $lines[] = '';
+    $lines[] = 'https://www.bikelog.de';
     $lines[] = '';
     $lines[] = "#cycling #$sportTag";
 
